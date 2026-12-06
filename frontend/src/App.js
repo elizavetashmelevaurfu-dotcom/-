@@ -6,6 +6,7 @@ import SelectPage          from './pages/SelectPage';
 import DetailPage          from './pages/DetailPage';
 import FormPage            from './pages/FormPage';
 import DeveloperOffersPage from './pages/DeveloperOffersPage';
+import ChatPage            from './pages/ChatPage';
 import DeveloperFormPage   from './pages/DeveloperFormPage';
 import MyJKPage            from './pages/MyJKPage';
 import AnketyPage          from './pages/AnketyPage';
@@ -71,6 +72,7 @@ export default function App() {
       {screen === 'offers' && (
         <DeveloperOffersPage onBack={goForm} {...navProps} />
       )}
+      {screen === "chat" && <ChatPage onBack={goOffers} {...navProps} />}
       {screen === 'developerForm' && (
         <DeveloperFormPage onBack={goHome} onSaved={goMyJK} {...navProps} />
       )}
