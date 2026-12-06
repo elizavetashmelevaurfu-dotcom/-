@@ -32,6 +32,7 @@ export default function App() {
   const goForm   = () => setScreen('form');
   const goOffers = () => setScreen('offers');
   const goDeveloperForm = () => setScreen('developerForm');
+  const onGoChat = () => setScreen('chat');
   const goMyJK   = () => setScreen('myJK');
   const goAnkety = () => setScreen('ankety');
   const goLeads  = () => setScreen('leads'); // placeholder
@@ -70,7 +71,7 @@ export default function App() {
         <FormPage onBack={goDetail} onOffers={goOffers} {...navProps} />
       )}
       {screen === 'offers' && (
-        <DeveloperOffersPage onBack={goForm} {...navProps} />
+        <DeveloperOffersPage onBack={goForm} onGoChat={onGoChat} {...navProps} />
       )}
       {screen === "chat" && <ChatPage onBack={goOffers} {...navProps} />}
       {screen === 'developerForm' && (

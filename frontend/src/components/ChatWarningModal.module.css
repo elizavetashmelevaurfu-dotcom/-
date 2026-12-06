@@ -1,0 +1,94 @@
+.modal {
+  position: fixed;
+  inset: 0;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 40px;
+  margin: auto;
+
+  max-width: 940px;
+  width: 100%;
+  overflow-y: auto;
+
+  padding: 60px 42px 56px;
+  box-sizing: border-box;
+
+  color: #fff;
+  font-size: 24px;
+  text-align: center;
+
+  border: none;
+  border-radius: 15px;
+  background: #56280f;
+}
+
+.modal::backdrop {
+  background: rgba(0, 0, 0, 0.1);
+  backdrop-filter: blur(13px);
+  -webkit-backdrop-filter: blur(13px);
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 40px;
+}
+
+.content h2 {
+  font-size: 24px;
+  font-weight: 700;
+}
+
+.content p {
+  line-height: 1.5;
+}
+
+.closeButton {
+  position: absolute;
+  top: 34px;
+  right: 42px;
+
+  padding: 0;
+  border: none;
+  background: transparent;
+
+  color: #737373;
+  font-size: 28px;
+  cursor: pointer;
+}
+
+.confirmButton {
+  display: block;
+  max-width: 300px;
+  width: 100%;
+  padding: 14px 20px;
+
+  border: 2px solid transparent;
+  border-radius: 8px;
+  background: #fff;
+  color: #56280f;
+
+  font-family: inherit;
+  font-size: 20px;
+  cursor: pointer;
+
+  transition:
+    border-color 0.2s,
+    color 0.2s,
+    background 0.2s;
+}
+
+.confirmButton:hover {
+  border-color: #fff;
+  color: #fff;
+  background: #b57654;
+}
+
+.closeButton:focus-visible,
+.confirmButton:focus-visible {
+  outline: 2px solid #56280f;
+  outline-offset: 3px;
+}
