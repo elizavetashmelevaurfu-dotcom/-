@@ -25,7 +25,9 @@ public class GlobalExceptionHandler {
     @ExceptionHandler({
             QuestionnaireNotFoundException.class,
             ResidentialComplexNotFoundException.class,
-            PromotionNotFoundException.class
+            PromotionNotFoundException.class,
+            ConversationNotFoundException.class,
+            UserNotFoundException.class
     })
     public ResponseEntity<ApiError> notFound(RuntimeException e) {
         return build(HttpStatus.NOT_FOUND, e.getMessage());
@@ -40,7 +42,11 @@ public class GlobalExceptionHandler {
         return build(HttpStatus.CONFLICT, e.getMessage());
     }
 
-    @ExceptionHandler({InvalidFilterRangeException.class, InvalidFileException.class})
+    @ExceptionHandler({
+            InvalidFilterRangeException.class,
+            InvalidFileException.class,
+            InvalidChatException.class
+    })
     public ResponseEntity<ApiError> badRequest(RuntimeException e) {
         return build(HttpStatus.BAD_REQUEST, e.getMessage());
     }

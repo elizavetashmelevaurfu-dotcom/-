@@ -49,5 +49,46 @@ docker compose --profile test run --rm --build tests
 | `PromotionService` — `POST/PUT/DELETE /api/promotions`, активация/деактивация | `DEVELOPER` |
 | `ResidentialComplexService` — `POST/PUT/DELETE /api/complexes`, `GET /api/complexes/my`, загрузка/удаление файлов | `DEVELOPER` |
 | `PromotionCatalogService`, `ResidentialComplexCatalogService` — read-only просмотр акций, ЖК, рендера и презентации | `BUYER` или `DEVELOPER` |
+| `ChatService` — `/api/chats/**` | `BUYER` или `DEVELOPER` |
+
+## Чат между покупателем и застройщиком
+
+Чат доступен пользователям с ролью `BUYER` или `DEVELOPER`.
+На пару «покупатель — застройщик» создаётся один диалог; повторный запрос возвращает существующий.
+Сообщения текстовые, до 2000 символов. REST + polling (без WebSocket).
+
+Покупатель начинает диалог с застройщиком по ЖК (застройщик берётся из `owner` ЖК):
+
+```http
+POST /api/chats
+{"complexId": "<uuid ЖК>"}
+```
+
+Либо напрямую с застройщиком:
+
+```http
+POST /api/chats
+{"developerId": "<uuid застройщика>"}
+```
+
+Застройщик начинает диалог из активной анкеты покупателя:
+
+```http
+POST /api/chats
+{"questionnaireId": 123}
+```
+
+Основные эндпоинты:
+
+| Метод | Эндпоинт | Описание |
+|---|---|---|
+| `GET` | `/api/chats` | диалоги текущего пользователя |
+| `POST` | `/api/chats` | создать или получить существующий диалог |
+| `GET` | `/api/chats/{id}/messages?beforeId=&afterId=&limit=30` | история сообщений (пагинация) |
+| `POST` | `/api/chats/{id}/messages` | отправить сообщение `{"text":"..."}` |
+| `POST` | `/api/chats/{id}/read` | отметить диалог прочитанным |
+| `GET` | `/api/chats/unread` | общее количество непрочитанных |
+
+Читать и писать в диалог могут только его участники. Для polling новых сообщений используйте `afterId`.
 
 Swagger http://localhost:8080/swagger-ui/index.html#/
