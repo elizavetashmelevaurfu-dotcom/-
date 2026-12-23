@@ -1,5 +1,7 @@
 package urfu.backend.DTO;
 
+import urfu.backend.domain.MortgageApprovalChance;
+import urfu.backend.domain.MortgageApprovalFactor;
 import urfu.backend.domain.PurchaseTimeframe;
 import urfu.backend.domain.Renovation;
 
@@ -29,6 +31,13 @@ public record QuestionnaireResponse(
         List<String> financeTools,
         String financeComment,
         Long monthlyPayment,
+        Boolean hasDownPayment,
+        Long downPaymentAmount,
+        Boolean hasMaternityCapital,
+        List<MortgageApprovalChance> mortgageApprovalChances,
+        List<String> mortgageApprovalChanceLabels,
+        List<MortgageApprovalFactor> mortgageApprovalFactors,
+        List<String> mortgageApprovalFactorLabels,
         boolean active,
         Instant createdAt
 ) {}

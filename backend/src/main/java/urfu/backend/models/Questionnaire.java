@@ -5,6 +5,8 @@ import lombok.Getter;
 import lombok.Setter;
 import org.hibernate.annotations.Fetch;
 import org.hibernate.annotations.FetchMode;
+import urfu.backend.domain.MortgageApprovalChance;
+import urfu.backend.domain.MortgageApprovalFactor;
 import urfu.backend.domain.PurchaseTimeframe;
 import urfu.backend.domain.Renovation;
 
@@ -99,6 +101,30 @@ public class Questionnaire {
     private String financeComment;
 
     private Long monthlyPayment;
+
+    // ---- первый взнос, материнский капитал и вопросы по ипотеке ----
+    @Column(name = "has_down_payment")
+    private Boolean hasDownPayment;
+
+    @Column(name = "down_payment_amount")
+    private Long downPaymentAmount;
+
+    @Column(name = "has_maternity_capital")
+    private Boolean hasMaternityCapital;
+
+    @ElementCollection(fetch = FetchType.EAGER)
+    @Fetch(FetchMode.SUBSELECT)
+    @CollectionTable(name = "filter_mortgage_approval_chances", joinColumns = @JoinColumn(name = "filter_id"))
+    @Column(name = "chance", nullable = false)
+    @Enumerated(EnumType.STRING)
+    private List<MortgageApprovalChance> mortgageApprovalChances = new ArrayList<>();
+
+    @ElementCollection(fetch = FetchType.EAGER)
+    @Fetch(FetchMode.SUBSELECT)
+    @CollectionTable(name = "filter_mortgage_factors", joinColumns = @JoinColumn(name = "filter_id"))
+    @Column(name = "factor", nullable = false)
+    @Enumerated(EnumType.STRING)
+    private List<MortgageApprovalFactor> mortgageApprovalFactors = new ArrayList<>();
 
     private Boolean active = Boolean.TRUE;
 

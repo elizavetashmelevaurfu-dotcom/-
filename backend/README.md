@@ -51,6 +51,47 @@ docker compose --profile test run --rm --build tests
 | `PromotionCatalogService`, `ResidentialComplexCatalogService` — read-only просмотр акций, ЖК, рендера и презентации | `BUYER` или `DEVELOPER` |
 | `ChatService` — `/api/chats/**` | `BUYER` или `DEVELOPER` |
 
+## Анкета покупателя: новые поля
+
+В `POST/PUT /api/questionnaire` добавлены:
+
+```json
+{
+  "apartmentTypes": ["1-комнатная", "2-комнатная"],
+  "hasDownPayment": true,
+  "downPaymentAmount": 500000,
+  "hasMaternityCapital": false,
+  "mortgageApprovalChances": ["MEDIUM", "HIGH"],
+  "mortgageApprovalFactors": ["CREDIT_HISTORY", "INCOME_LEVEL"]
+}
+```
+
+- `apartmentTypes` — список, можно выбрать несколько вариантов квартир;
+- `hasDownPayment` — есть ли первоначальный взнос; если `true`, обязателен `downPaymentAmount`;
+- `hasMaternityCapital` — есть ли материнский капитал;
+- `mortgageApprovalChances` — несколько вариантов: `HIGH`, `MEDIUM`, `LOW`, `UNSURE`;
+- `mortgageApprovalFactors` — несколько вариантов: `OFFICIAL_EMPLOYMENT`, `INCOME_LEVEL`,
+  `CREDIT_HISTORY`, `EXISTING_LOANS`, `AGE`, `FAMILY_STATUS`, `REGION`, `PROPERTY_TYPE`, `UNSURE`.
+
+Варианты ответов заданы enum-ами в `urfu.backend.domain`, поэтому API принимает только
+фиксированные значения, а в ответе дополнительно возвращаются русские подписи.
+
+## Избранные ЖК покупателя
+
+У покупателя появилось поле `favoriteComplexes` — список избранных ЖК.
+Хранится в отдельной таблице `user_favorite_complexes` (связь many-to-many),
+поэтому можно добавить несколько ЖК. Доступно только роли `BUYER`.
+
+| Метод | Эндпоинт | Описание |
+|---|---|---|
+| `GET` | `/api/favorites` | список избранных ЖК с полными данными |
+| `POST` | `/api/favorites/{complexId}` | добавить ЖК в избранное |
+| `DELETE` | `/api/favorites/{complexId}` | удалить ЖК из избранного |
+
+Добавление и удаление идемпотентны: повторный запрос не создаёт дубль.
+Идентификаторы избранных ЖК также возвращаются в `GET /api/users/me` в поле `favoriteComplexIds`.
+При удалении ЖК он автоматически убирается из избранного у всех пользователей.
+
 ## Чат между покупателем и застройщиком
 
 Чат доступен пользователям с ролью `BUYER` или `DEVELOPER`.

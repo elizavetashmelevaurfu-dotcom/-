@@ -64,6 +64,9 @@ public class ResidentialComplexService {
     public void delete(UUID id) {
         ResidentialComplex entity = find(id);
         checkOwner(entity);
+        userRepository.findAllByFavoriteComplexId(entity.getId())
+                .forEach(user -> user.getFavoriteComplexes()
+                        .removeIf(complex -> complex.getId().equals(entity.getId())));
         repository.delete(entity);
     }
 

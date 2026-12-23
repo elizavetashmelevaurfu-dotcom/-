@@ -11,7 +11,9 @@ import org.springframework.security.core.userdetails.UserDetails;
 
 import java.time.Instant;
 import java.util.Collection;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 
 @Entity
@@ -45,6 +47,22 @@ public class User implements UserDetails {
     @Enumerated(EnumType.STRING)
     @Column(name = "role")
     private UserRole role;
+
+    /**
+     * Избранные ЖК покупателя. Хранится в отдельной join-таблице,
+     */
+    @ManyToMany(fetch = FetchType.LAZY)
+    @JoinTable(
+            name = "user_favorite_complexes",
+            joinColumns = @JoinColumn(name = "user_id"),
+            inverseJoinColumns = @JoinColumn(name = "complex_id"),
+            uniqueConstraints = @UniqueConstraint(
+                    name = "uk_user_favorite_complex",
+                    columnNames = {"user_id", "complex_id"}
+            )
+    )
+    @JsonIgnore
+    private Set<ResidentialComplex> favoriteComplexes = new LinkedHashSet<>();
 
     private Instant createdAt;
     private Instant lastLoginAt;

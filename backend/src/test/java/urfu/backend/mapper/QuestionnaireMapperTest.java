@@ -3,6 +3,8 @@ package urfu.backend.mapper;
 import org.junit.jupiter.api.Test;
 import urfu.backend.DTO.QuestionnaireRequest;
 import urfu.backend.DTO.QuestionnaireResponse;
+import urfu.backend.domain.MortgageApprovalChance;
+import urfu.backend.domain.MortgageApprovalFactor;
 import urfu.backend.domain.PurchaseTimeframe;
 import urfu.backend.domain.Renovation;
 import urfu.backend.models.Questionnaire;
@@ -28,7 +30,7 @@ class QuestionnaireMapperTest {
         assertThat(entity.getCities()).containsExactly("Екатеринбург");
         assertThat(entity.getDistricts()).containsExactly("Центр");
         assertThat(entity.getMetroStations()).containsExactly("Площадь 1905 года");
-        assertThat(entity.getApartmentTypes()).containsExactly("1-комнатная");
+        assertThat(entity.getApartmentTypes()).containsExactly("1-комнатная", "2-комнатная");
         assertThat(entity.getFinanceTools()).containsExactly("Ипотека");
         assertThat(entity.getMaxWalkTimeToMetro()).isEqualTo(10);
         assertThat(entity.getMinArea()).isEqualTo(30);
@@ -43,6 +45,17 @@ class QuestionnaireMapperTest {
         assertThat(entity.getMaxPrice()).isEqualTo(2_000_000L);
         assertThat(entity.getFinanceComment()).isEqualTo("Комментарий");
         assertThat(entity.getMonthlyPayment()).isEqualTo(30_000L);
+        assertThat(entity.getHasDownPayment()).isTrue();
+        assertThat(entity.getDownPaymentAmount()).isEqualTo(500_000L);
+        assertThat(entity.getHasMaternityCapital()).isFalse();
+        assertThat(entity.getMortgageApprovalChances()).containsExactly(
+                MortgageApprovalChance.MEDIUM,
+                MortgageApprovalChance.HIGH
+        );
+        assertThat(entity.getMortgageApprovalFactors()).containsExactly(
+                MortgageApprovalFactor.CREDIT_HISTORY,
+                MortgageApprovalFactor.INCOME_LEVEL
+        );
     }
 
     @Test
@@ -68,6 +81,11 @@ class QuestionnaireMapperTest {
                 null,
                 null,
                 null,
+                false,
+                null,
+                false,
+                List.of(MortgageApprovalChance.UNSURE),
+                null,
                 null
         );
 
@@ -78,6 +96,8 @@ class QuestionnaireMapperTest {
         assertThat(entity.getActive()).isTrue();
         assertThat(entity.getMetroStations()).isEmpty();
         assertThat(entity.getFinanceTools()).isEmpty();
+        assertThat(entity.getDownPaymentAmount()).isNull();
+        assertThat(entity.getMortgageApprovalFactors()).isEmpty();
     }
 
     @Test
@@ -107,6 +127,41 @@ class QuestionnaireMapperTest {
         assertThat(exposed.name()).isEqualTo("Скрытая анкета");
     }
 
+    @Test
+    void toResponseIncludesMortgageFieldsAndLabels() {
+        Questionnaire entity = new Questionnaire();
+        entity.setId(1L);
+        entity.setHasDownPayment(true);
+        entity.setDownPaymentAmount(500_000L);
+        entity.setHasMaternityCapital(true);
+        entity.setMortgageApprovalChances(List.of(
+                MortgageApprovalChance.HIGH,
+                MortgageApprovalChance.MEDIUM
+        ));
+        entity.setMortgageApprovalFactors(List.of(
+                MortgageApprovalFactor.OFFICIAL_EMPLOYMENT,
+                MortgageApprovalFactor.CREDIT_HISTORY
+        ));
+
+        QuestionnaireResponse response = mapper.toResponse(entity, true);
+
+        assertThat(response.hasDownPayment()).isTrue();
+        assertThat(response.downPaymentAmount()).isEqualTo(500_000L);
+        assertThat(response.hasMaternityCapital()).isTrue();
+        assertThat(response.mortgageApprovalChances()).containsExactly(
+                MortgageApprovalChance.HIGH,
+                MortgageApprovalChance.MEDIUM
+        );
+        assertThat(response.mortgageApprovalChanceLabels())
+                .containsExactly("Высокие", "Средние");
+        assertThat(response.mortgageApprovalFactors()).containsExactly(
+                MortgageApprovalFactor.OFFICIAL_EMPLOYMENT,
+                MortgageApprovalFactor.CREDIT_HISTORY
+        );
+        assertThat(response.mortgageApprovalFactorLabels())
+                .containsExactly("Официальное трудоустройство", "Кредитная история");
+    }
+
     private static QuestionnaireRequest request(String name, Boolean nameVisible, List<String> cities) {
         return new QuestionnaireRequest(
                 name,
@@ -115,7 +170,7 @@ class QuestionnaireMapperTest {
                 List.of("Центр"),
                 List.of("Площадь 1905 года"),
                 10,
-                List.of("1-комнатная"),
+                List.of("1-комнатная", "2-комнатная"),
                 30,
                 100,
                 1,
@@ -129,6 +184,14 @@ class QuestionnaireMapperTest {
                 List.of("Ипотека"),
                 "Комментарий",
                 30_000L,
+                true,
+                500_000L,
+                false,
+                List.of(MortgageApprovalChance.MEDIUM, MortgageApprovalChance.HIGH),
+                List.of(
+                        MortgageApprovalFactor.CREDIT_HISTORY,
+                        MortgageApprovalFactor.INCOME_LEVEL
+                ),
                 false
         );
     }

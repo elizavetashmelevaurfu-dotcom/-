@@ -6,9 +6,14 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import urfu.backend.DTO.UserResponse;
 import urfu.backend.exciption.RoleAlreadyAssignedException;
+import urfu.backend.models.ResidentialComplex;
 import urfu.backend.models.User;
 import urfu.backend.models.UserRole;
 import urfu.backend.repository.UserRepository;
+
+import java.util.LinkedHashSet;
+import java.util.Set;
+import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
@@ -38,6 +43,18 @@ public class UserService {
     }
 
     private UserResponse toResponse(User user) {
-        return new UserResponse(user.getId(), user.getUsername(), user.getEmail(), user.getRole());
+        Set<UUID> favoriteIds = new LinkedHashSet<>();
+        if (user.getFavoriteComplexes() != null) {
+            user.getFavoriteComplexes().stream()
+                    .map(ResidentialComplex::getId)
+                    .forEach(favoriteIds::add);
+        }
+        return new UserResponse(
+                user.getId(),
+                user.getUsername(),
+                user.getEmail(),
+                user.getRole(),
+                favoriteIds
+        );
     }
 }

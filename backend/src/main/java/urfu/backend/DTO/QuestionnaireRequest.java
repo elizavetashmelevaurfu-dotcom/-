@@ -1,6 +1,8 @@
 package urfu.backend.DTO;
 
 import jakarta.validation.constraints.*;
+import urfu.backend.domain.MortgageApprovalChance;
+import urfu.backend.domain.MortgageApprovalFactor;
 import urfu.backend.domain.PurchaseTimeframe;
 import urfu.backend.domain.Renovation;
 
@@ -60,6 +62,21 @@ public record QuestionnaireRequest(
 
         @PositiveOrZero Long monthlyPayment,
 
+        @NotNull(message = "Укажите, есть ли первоначальный взнос")
+        Boolean hasDownPayment,
+
+        @Positive(message = "Сумма первоначального взноса должна быть больше 0")
+        Long downPaymentAmount,
+
+        @NotNull(message = "Укажите, есть ли материнский капитал")
+        Boolean hasMaternityCapital,
+
+        @NotEmpty(message = "Выберите хотя бы один вариант оценки шансов на одобрение ипотеки")
+        List<MortgageApprovalChance> mortgageApprovalChances,
+
+        @NotEmpty(message = "Выберите хотя бы один фактор, влияющий на одобрение ипотеки")
+        List<MortgageApprovalFactor> mortgageApprovalFactors,
+
         Boolean active
 ) {
     @AssertTrue(message = "Минимальная площадь не может быть больше максимальной")
@@ -81,5 +98,10 @@ public record QuestionnaireRequest(
     @AssertTrue(message = "Минимальный бюджет не может быть больше максимального")
     public boolean isPriceRangeValid() {
         return minPrice == null || maxPrice == null || minPrice <= maxPrice;
+    }
+
+    @AssertTrue(message = "Укажите сумму первоначального взноса, если он есть")
+    public boolean isDownPaymentAmountValid() {
+        return !Boolean.TRUE.equals(hasDownPayment) || downPaymentAmount != null;
     }
 }

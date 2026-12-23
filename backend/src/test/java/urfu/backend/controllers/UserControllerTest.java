@@ -15,6 +15,7 @@ import urfu.backend.exciption.RoleAlreadyAssignedException;
 import urfu.backend.models.UserRole;
 import urfu.backend.service.UserService;
 
+import java.util.Set;
 import java.util.UUID;
 
 import static org.mockito.Mockito.verify;
@@ -46,7 +47,9 @@ class UserControllerTest {
     void meReturnsCurrentUser() throws Exception {
         UUID userId = UUID.randomUUID();
         when(userService.getCurrentUserInfo())
-                .thenReturn(new UserResponse(userId, "buyer1", "buyer@example.com", UserRole.BUYER));
+                .thenReturn(new UserResponse(
+                        userId, "buyer1", "buyer@example.com", UserRole.BUYER, Set.of()
+                ));
 
         mockMvc.perform(get("/api/users/me"))
                 .andExpect(status().isOk())
@@ -58,7 +61,9 @@ class UserControllerTest {
     void assignRoleReturnsUpdatedUser() throws Exception {
         UUID userId = UUID.randomUUID();
         when(userService.assignRole(UserRole.BUYER))
-                .thenReturn(new UserResponse(userId, "buyer1", "buyer@example.com", UserRole.BUYER));
+                .thenReturn(new UserResponse(
+                        userId, "buyer1", "buyer@example.com", UserRole.BUYER, Set.of()
+                ));
 
         mockMvc.perform(patch("/api/users/me/role")
                         .contentType(MediaType.APPLICATION_JSON)

@@ -12,6 +12,8 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.validation.beanvalidation.LocalValidatorFactoryBean;
 import urfu.backend.DTO.QuestionnaireRequest;
 import urfu.backend.DTO.QuestionnaireResponse;
+import urfu.backend.domain.MortgageApprovalChance;
+import urfu.backend.domain.MortgageApprovalFactor;
 import urfu.backend.domain.PurchaseTimeframe;
 import urfu.backend.domain.Renovation;
 import urfu.backend.exciption.GlobalExceptionHandler;
@@ -92,6 +94,52 @@ class QuestionnaireControllerTest {
     }
 
     @Test
+    void createRejectsDownPaymentWithoutAmount() throws Exception {
+        mockMvc.perform(post("/api/questionnaire")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(request(
+                                30, 100, true, null, false,
+                                List.of(MortgageApprovalChance.MEDIUM),
+                                List.of(MortgageApprovalFactor.CREDIT_HISTORY)
+                        ))))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value(
+                        containsString("сумму первоначального взноса")));
+
+        verifyNoInteractions(questionnaireService);
+    }
+
+    @Test
+    void createAcceptsNoDownPaymentWithoutAmount() throws Exception {
+        when(questionnaireService.create(any(QuestionnaireRequest.class))).thenReturn(42L);
+
+        mockMvc.perform(post("/api/questionnaire")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(request(
+                                30, 100, false, null, true,
+                                List.of(MortgageApprovalChance.UNSURE),
+                                List.of(MortgageApprovalFactor.UNSURE)
+                        ))))
+                .andExpect(status().isCreated());
+    }
+
+    @Test
+    void createRejectsMissingMortgageApprovalChance() throws Exception {
+        mockMvc.perform(post("/api/questionnaire")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(request(
+                                30, 100, true, 500_000L, false,
+                                null,
+                                List.of(MortgageApprovalFactor.CREDIT_HISTORY)
+                        ))))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value(
+                        containsString("шансов на одобрение ипотеки")));
+
+        verifyNoInteractions(questionnaireService);
+    }
+
+    @Test
     void listReturnsDeveloperFeed() throws Exception {
         when(questionnaireFeedService.listForDevelopers()).thenReturn(List.of(response(5L)));
 
@@ -129,6 +177,22 @@ class QuestionnaireControllerTest {
     }
 
     private static QuestionnaireRequest validRequest(int minArea, int maxArea) {
+        return request(
+                minArea, maxArea, true, 500_000L, false,
+                List.of(MortgageApprovalChance.MEDIUM, MortgageApprovalChance.HIGH),
+                List.of(MortgageApprovalFactor.CREDIT_HISTORY)
+        );
+    }
+
+    private static QuestionnaireRequest request(
+            int minArea,
+            int maxArea,
+            Boolean hasDownPayment,
+            Long downPaymentAmount,
+            Boolean hasMaternityCapital,
+            List<MortgageApprovalChance> chances,
+            List<MortgageApprovalFactor> factors
+    ) {
         return new QuestionnaireRequest(
                 "Анкета",
                 true,
@@ -150,6 +214,11 @@ class QuestionnaireControllerTest {
                 List.of("Ипотека"),
                 "Комментарий",
                 30_000L,
+                hasDownPayment,
+                downPaymentAmount,
+                hasMaternityCapital,
+                chances,
+                factors,
                 true
         );
     }
@@ -178,6 +247,13 @@ class QuestionnaireControllerTest {
                 List.of("Ипотека"),
                 "Комментарий",
                 30_000L,
+                true,
+                500_000L,
+                false,
+                List.of(MortgageApprovalChance.MEDIUM),
+                List.of("Средние"),
+                List.of(MortgageApprovalFactor.CREDIT_HISTORY),
+                List.of("Кредитная история"),
                 true,
                 null
         );

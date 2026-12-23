@@ -11,6 +11,8 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.security.core.context.SecurityContextHolder;
 import urfu.backend.DTO.QuestionnaireRequest;
 import urfu.backend.DTO.QuestionnaireResponse;
+import urfu.backend.domain.MortgageApprovalChance;
+import urfu.backend.domain.MortgageApprovalFactor;
 import urfu.backend.domain.PurchaseTimeframe;
 import urfu.backend.domain.Renovation;
 import urfu.backend.exciption.InvalidFilterRangeException;
@@ -188,6 +190,11 @@ class QuestionnaireServiceTest {
                 List.of("Ипотека"),
                 "Комментарий",
                 30_000L,
+                true,
+                500_000L,
+                false,
+                List.of(MortgageApprovalChance.MEDIUM, MortgageApprovalChance.HIGH),
+                List.of(MortgageApprovalFactor.CREDIT_HISTORY),
                 true
         );
     }
@@ -223,6 +230,13 @@ class QuestionnaireServiceTest {
                 List.of("Ипотека"),
                 "Комментарий",
                 30_000L,
+                true,
+                500_000L,
+                false,
+                List.of(MortgageApprovalChance.MEDIUM),
+                List.of("Средние"),
+                List.of(MortgageApprovalFactor.CREDIT_HISTORY),
+                List.of("Кредитная история"),
                 true,
                 null
         );

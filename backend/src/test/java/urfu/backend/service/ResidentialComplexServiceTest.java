@@ -245,6 +245,20 @@ class ResidentialComplexServiceTest {
         verify(repository).delete(entity);
     }
 
+    @Test
+    void deleteRemovesComplexFromUsersFavorites() {
+        ResidentialComplex entity = ownedComplex();
+        User buyer = user("buyer1");
+        buyer.getFavoriteComplexes().add(entity);
+        when(repository.findById(entity.getId())).thenReturn(Optional.of(entity));
+        when(userRepository.findAllByFavoriteComplexId(entity.getId())).thenReturn(List.of(buyer));
+
+        service.delete(entity.getId());
+
+        assertThat(buyer.getFavoriteComplexes()).isEmpty();
+        verify(repository).delete(entity);
+    }
+
     private static ResidentialComplexRequest validRequest() {
         return request(30, 100);
     }
