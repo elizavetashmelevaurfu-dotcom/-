@@ -10,6 +10,24 @@
 
 docker compose up --build
 
+Тесты:
+
+docker compose --profile test run --rm --build tests
+
+
+## Запуск тестов в Docker
+
+Тесты запускаются в отдельном контейнере (сервис `tests`, профиль `test`).
+Они используют H2, поэтому PostgreSQL для тестов не требуется:
+
+```
+docker compose --profile test run --rm --build tests
+```
+
+Команда собирает target `test` из `Dockerfile` и прогоняет все тесты через Maven.
+Контейнер возвращает код 0 при успехе и ненулевой код при падении.
+Обычный `docker compose up` тесты не запускает.
+
 
 ## Роли пользователей
 
@@ -18,14 +36,6 @@ docker compose up --build
 
 При регистрации (`POST /api/auth/register`) роль не указывается и остаётся `NULL`.
 Назначение роли — отдельный запрос (после входа):
-
-```
-PATCH /api/users/me/role
-Authorization: Bearer <token>
-Content-Type: application/json
-
-{"role": "BUYER"}
-```
 
 Роль назначается один раз; повторный запрос с той же ролью безопасен, смена роли запрещена (409).
 Текущий пользователь вместе с ролью: `GET /api/users/me`.

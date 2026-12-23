@@ -34,5 +34,19 @@ services:
     # volumes:
     #   - ./logs:/app/logs
 
+  tests:
+    # Профиль нужен, чтобы тесты не запускались при обычном `docker compose up`.
+    # Запуск: docker compose --profile test run --rm --build tests
+    profiles: ["test"]
+    build:
+      context: .
+      target: test
+    container_name: app-tests
+    environment:
+      # Тесты работают на H2 (src/test/resources/application-test.yml),
+      # поэтому сервис db им не нужен.
+      SPRING_PROFILES_ACTIVE: test
+    command: ["mvn", "test", "-B"]
+
 volumes:
   pgdata:
