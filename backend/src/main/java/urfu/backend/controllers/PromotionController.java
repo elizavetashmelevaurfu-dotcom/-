@@ -8,6 +8,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 import urfu.backend.DTO.PromotionRequest;
 import urfu.backend.DTO.PromotionResponse;
+import urfu.backend.service.PromotionCatalogService;
 import urfu.backend.service.PromotionService;
 
 import java.util.List;
@@ -20,6 +21,7 @@ import java.util.UUID;
 public class PromotionController {
 
     private final PromotionService service;
+    private final PromotionCatalogService catalogService;
 
     @Operation(summary = "Создать акцию")
     @PostMapping
@@ -31,7 +33,7 @@ public class PromotionController {
     @Operation(summary = "Получить акцию по ID")
     @GetMapping("/{id}")
     public PromotionResponse getById(@PathVariable UUID id) {
-        return service.getById(id);
+        return catalogService.getById(id);
     }
 
     @Operation(summary = "Обновить акцию")
@@ -68,13 +70,13 @@ public class PromotionController {
             @RequestParam(required = false) String city,
             @RequestParam(defaultValue = "true") boolean activeOnly) {
         return (city == null || city.isBlank())
-                ? service.listAllActive()
-                : service.listByCity(city.trim(), activeOnly);
+                ? catalogService.listAllActive()
+                : catalogService.listByCity(city.trim(), activeOnly);
     }
 
     @Operation(summary = "Города, в которых есть активные акции (для выпадающего списка)")
     @GetMapping("/cities")
     public List<String> cities() {
-        return service.listCities();
+        return catalogService.listCities();
     }
 }

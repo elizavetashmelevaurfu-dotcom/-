@@ -98,7 +98,6 @@ public class ResidentialComplex {
     @Column(name = "presentation_filename")
     private String presentationFilename;
 
-    // Владелец (застройщик, создавший ЖК). Nullable — для ЖК, созданных до появления этого поля.
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "owner_id")
     private User owner;

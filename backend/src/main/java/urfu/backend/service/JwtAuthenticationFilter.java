@@ -35,7 +35,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             return;
         }
 
-        jwt = authHeader.substring(7); // Отрезаем "Bearer "
+        jwt = authHeader.substring(7);
 
         try {
             username = jwtService.extractUsername(jwt);

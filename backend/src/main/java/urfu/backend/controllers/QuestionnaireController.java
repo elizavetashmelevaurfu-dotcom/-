@@ -8,6 +8,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 import urfu.backend.DTO.QuestionnaireRequest;
 import urfu.backend.DTO.QuestionnaireResponse;
+import urfu.backend.service.QuestionnaireFeedService;
 import urfu.backend.service.QuestionnaireService;
 
 import java.util.List;
@@ -19,6 +20,7 @@ import java.util.List;
 public class QuestionnaireController {
 
     private final QuestionnaireService questionnaireService;
+    private final QuestionnaireFeedService questionnaireFeedService;
 
     @Operation(summary = "Создать анкету")
     @PostMapping
@@ -30,7 +32,7 @@ public class QuestionnaireController {
     @Operation(summary = "Лента активных анкет для застройщиков")
     @GetMapping
     public List<QuestionnaireResponse> listForDevelopers() {
-        return questionnaireService.listForDevelopers();
+        return questionnaireFeedService.listForDevelopers();
     }
 
     @Operation(summary = "Мои анкеты")

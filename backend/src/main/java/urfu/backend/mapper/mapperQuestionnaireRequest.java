@@ -43,9 +43,6 @@ public class mapperQuestionnaireRequest {
         filter.setActive(request.active() == null ? Boolean.TRUE : request.active());
     }
 
-    /**
-     * @param exposeName false — анкета показывается застройщику, а клиент скрыл своё имя
-     */
     public QuestionnaireResponse toResponse(Questionnaire q, boolean exposeName) {
         boolean nameShown = exposeName || !Boolean.FALSE.equals(q.getNameVisible());
         return new QuestionnaireResponse(

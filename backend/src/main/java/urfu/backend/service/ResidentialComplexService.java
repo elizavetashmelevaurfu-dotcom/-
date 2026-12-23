@@ -2,11 +2,11 @@ package urfu.backend.service;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
-import urfu.backend.DTO.FileRequest;
 import urfu.backend.DTO.ResidentialComplexRequest;
 import urfu.backend.DTO.ResidentialComplexResponse;
 import urfu.backend.exciption.InvalidFileException;
@@ -25,6 +25,7 @@ import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
+@PreAuthorize("hasRole('DEVELOPER')")
 public class ResidentialComplexService {
 
     private static final long MAX_RENDER_BYTES = 10L * 1024 * 1024;   // 10 MB
@@ -41,11 +42,6 @@ public class ResidentialComplexService {
         entity.setOwner(getCurrentUser());
         entity.setCreatedAt(Instant.now());
         return repository.save(entity).getId();
-    }
-
-    @Transactional(readOnly = true)
-    public ResidentialComplexResponse getById(UUID id) {
-        return mapper.toResponse(find(id));
     }
 
     @Transactional(readOnly = true)
@@ -95,19 +91,6 @@ public class ResidentialComplexService {
         entity.setRenderPhotoContentType(null);
     }
 
-    @Transactional(readOnly = true)
-    public FileRequest getRender(UUID id) {
-        ResidentialComplex entity = find(id);
-        if (entity.getRenderPhoto() == null) {
-            throw new InvalidFileException("У ЖК нет рендера");
-        }
-        return new FileRequest(
-                entity.getRenderPhoto(),
-                entity.getRenderPhotoFilename(),
-                entity.getRenderPhotoContentType()
-        );
-    }
-
     //Презентация
     @Transactional
     public void uploadPresentation(UUID id, MultipartFile file) {
@@ -128,19 +111,6 @@ public class ResidentialComplexService {
         checkOwner(entity);
         entity.setPresentationPdf(null);
         entity.setPresentationFilename(null);
-    }
-
-    @Transactional(readOnly = true)
-    public FileRequest getPresentation(UUID id) {
-        ResidentialComplex entity = find(id);
-        if (entity.getPresentationPdf() == null) {
-            throw new InvalidFileException("У ЖК нет презентации");
-        }
-        return new FileRequest(
-                entity.getPresentationPdf(),
-                entity.getPresentationFilename(),
-                "application/pdf"
-        );
     }
 
     private void validateRanges(ResidentialComplexRequest request) {
@@ -177,7 +147,6 @@ public class ResidentialComplexService {
                 .orElseThrow(() -> new RuntimeException("Authenticated user not found in DB"));
     }
 
-    /** Менять ЖК может только владелец (ЖК без владельца — созданные до появления поля — доступны всем). */
     private void checkOwner(ResidentialComplex entity) {
         User owner = entity.getOwner();
         if (owner != null && !owner.getUsername().equals(currentUsername())) {

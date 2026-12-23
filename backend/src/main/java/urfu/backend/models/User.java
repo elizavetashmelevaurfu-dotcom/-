@@ -6,6 +6,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 
 import java.time.Instant;
@@ -37,6 +38,14 @@ public class User implements UserDetails {
     @Enumerated(EnumType.STRING)
     private UserStatus status;
 
+    /**
+     * Роль пользователя. По умолчанию null: при регистрации не задаётся,
+     * ЗАДАЕТСЯ ОТДЕЛЬНЫМ МЕТОДОМ!!!
+     */
+    @Enumerated(EnumType.STRING)
+    @Column(name = "role")
+    private UserRole role;
+
     private Instant createdAt;
     private Instant lastLoginAt;
 
@@ -45,7 +54,10 @@ public class User implements UserDetails {
     @JsonIgnore
     @Transient
     public Collection<? extends GrantedAuthority> getAuthorities() {
-        return List.of();
+        if (role == null) {
+            return List.of();
+        }
+        return List.of(new SimpleGrantedAuthority("ROLE_" + role.name()));
     }
 
     @Override

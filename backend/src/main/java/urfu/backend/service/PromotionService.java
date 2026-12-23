@@ -2,11 +2,11 @@ package urfu.backend.service;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import urfu.backend.DTO.PromotionRequest;
-import urfu.backend.DTO.PromotionResponse;
 import urfu.backend.exciption.PromotionNotFoundException;
 import urfu.backend.exciption.ResidentialComplexNotFoundException;
 import urfu.backend.mapper.PromotionMapper;
@@ -15,11 +15,11 @@ import urfu.backend.models.ResidentialComplex;
 import urfu.backend.repository.PromotionRepository;
 import urfu.backend.repository.ResidentialComplexRepository;
 
-import java.util.List;
 import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
+@PreAuthorize("hasRole('DEVELOPER')")
 public class PromotionService {
 
     private final PromotionRepository repository;
@@ -32,11 +32,6 @@ public class PromotionService {
                 .orElseThrow(() -> new ResidentialComplexNotFoundException(request.residentialComplexId()));
         checkOwner(complex);
         return repository.save(mapper.toEntity(request, complex)).getId();
-    }
-
-    @Transactional(readOnly = true)
-    public PromotionResponse getById(UUID id) {
-        return mapper.toResponse(find(id));
     }
 
     @Transactional
@@ -63,33 +58,11 @@ public class PromotionService {
         entity.setActive(active);
     }
 
-    @Transactional(readOnly = true)
-    public List<PromotionResponse> listByCity(String city, boolean activeOnly) {
-        List<Promotion> result = activeOnly
-                ? repository.findByResidentialComplexCityIgnoreCaseAndActiveTrueOrderByTitleAsc(city)
-                : repository.findByResidentialComplexCityIgnoreCaseOrderByTitleAsc(city);
-        return result.stream().map(mapper::toResponse).toList();
-    }
-
-    @Transactional(readOnly = true)
-    public List<PromotionResponse> listAllActive() {
-        return repository.findAll().stream()
-                .filter(Promotion::isActive)
-                .map(mapper::toResponse)
-                .toList();
-    }
-
-    @Transactional(readOnly = true)
-    public List<String> listCities() {
-        return repository.findCitiesWithActivePromotions();
-    }
-
     private Promotion find(UUID id) {
         return repository.findById(id)
                 .orElseThrow(() -> new PromotionNotFoundException(id));
     }
 
-    /** Акциями ЖК управляет только его владелец (ЖК без владельца доступны всем). */
     private void checkOwner(ResidentialComplex complex) {
         if (complex.getOwner() == null) return;
         String current = SecurityContextHolder.getContext().getAuthentication().getName();

@@ -13,10 +13,6 @@ import org.springframework.web.multipart.MaxUploadSizeExceededException;
 import java.util.LinkedHashSet;
 import java.util.Set;
 
-/**
- * Единый формат ошибок для фронтенда: {"status": 404, "message": "..."}.
- * Фронтенд показывает поле message пользователю.
- */
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
@@ -35,7 +31,11 @@ public class GlobalExceptionHandler {
         return build(HttpStatus.NOT_FOUND, e.getMessage());
     }
 
-    @ExceptionHandler({EmailAlreadyExistsException.class, UsernameAlreadyExistsException.class})
+    @ExceptionHandler({
+            EmailAlreadyExistsException.class,
+            UsernameAlreadyExistsException.class,
+            RoleAlreadyAssignedException.class
+    })
     public ResponseEntity<ApiError> conflict(RuntimeException e) {
         return build(HttpStatus.CONFLICT, e.getMessage());
     }

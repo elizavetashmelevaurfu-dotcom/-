@@ -2,6 +2,7 @@ package urfu.backend.service;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -20,6 +21,7 @@ import java.util.List;
 
 @Service
 @RequiredArgsConstructor
+@PreAuthorize("hasRole('BUYER')")
 public class QuestionnaireService {
 
     private final QuestionnaireRepository questionnaireRepository;
@@ -44,20 +46,10 @@ public class QuestionnaireService {
         return mapper.toResponse(q, true);
     }
 
-    /** Анкеты текущего пользователя (клиента), новые сверху. */
     @Transactional(readOnly = true)
     public List<QuestionnaireResponse> listMy() {
         return questionnaireRepository.findByUserUsernameOrderByIdDesc(currentUsername()).stream()
                 .map(q -> mapper.toResponse(q, true))
-                .toList();
-    }
-
-    /** Лента анкет для застройщиков: только активные; имя скрыто, если клиент так решил. */
-    @Transactional(readOnly = true)
-    public List<QuestionnaireResponse> listForDevelopers() {
-        return questionnaireRepository.findAllByOrderByIdDesc().stream()
-                .filter(q -> !Boolean.FALSE.equals(q.getActive()))
-                .map(q -> mapper.toResponse(q, false))
                 .toList();
     }
 

@@ -35,6 +35,7 @@ public class RegistrationService {
         user.setPassword(passwordEncoder.encode(request.password()));
         user.setStatus(UserStatus.ACTIVE);
         user.setCreatedAt(Instant.now());
+        user.setRole(null);
 
         User savedUser = userRepository.save(user);
 

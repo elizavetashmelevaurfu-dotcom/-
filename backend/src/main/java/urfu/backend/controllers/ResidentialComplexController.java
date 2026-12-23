@@ -10,6 +10,7 @@ import org.springframework.web.multipart.MultipartFile;
 import urfu.backend.DTO.FileRequest;
 import urfu.backend.DTO.ResidentialComplexRequest;
 import urfu.backend.DTO.ResidentialComplexResponse;
+import urfu.backend.service.ResidentialComplexCatalogService;
 import urfu.backend.service.ResidentialComplexService;
 
 import java.util.List;
@@ -22,6 +23,7 @@ import java.util.UUID;
 public class ResidentialComplexController {
 
     private final ResidentialComplexService service;
+    private final ResidentialComplexCatalogService catalogService;
 
     @Operation(summary = "Добавить новый ЖК")
     @PostMapping
@@ -39,7 +41,7 @@ public class ResidentialComplexController {
     @Operation(summary = "Получить ЖК по ID")
     @GetMapping("/{id}")
     public ResidentialComplexResponse getById(@PathVariable UUID id) {
-        return service.getById(id);
+        return catalogService.getById(id);
     }
 
     @Operation(summary = "Обновить данные ЖК")
@@ -68,7 +70,7 @@ public class ResidentialComplexController {
     @Operation(summary = "Скачать рендер ЖК")
     @GetMapping("/{id}/render")
     public ResponseEntity<byte[]> getRender(@PathVariable UUID id) {
-        FileRequest f = service.getRender(id);
+        FileRequest f = catalogService.getRender(id);
         return ResponseEntity.ok()
                 .contentType(MediaType.parseMediaType(f.contentType()))
                 .header(HttpHeaders.CONTENT_DISPOSITION,
@@ -98,7 +100,7 @@ public class ResidentialComplexController {
     @Operation(summary = "Скачать презентацию ЖК")
     @GetMapping("/{id}/presentation")
     public ResponseEntity<byte[]> getPresentation(@PathVariable UUID id) {
-        FileRequest f = service.getPresentation(id);
+        FileRequest f = catalogService.getPresentation(id);
         return ResponseEntity.ok()
                 .contentType(MediaType.APPLICATION_PDF)
                 .header(HttpHeaders.CONTENT_DISPOSITION,

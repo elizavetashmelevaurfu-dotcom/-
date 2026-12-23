@@ -12,6 +12,9 @@ spring:
       # Лимиты сервиса: рендер до 10 МБ, презентация до 50 МБ (по умолчанию Spring режет на 1 МБ)
       max-file-size: 50MB
       max-request-size: 55MB
+  docker:
+    compose:
+      file: "backend/compose.yaml"
   datasource:
     url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/appdb}
     username: ${SPRING_DATASOURCE_USERNAME:appuser}
@@ -24,3 +27,4 @@ spring:
     properties:
       hibernate:
         format_sql: true
+

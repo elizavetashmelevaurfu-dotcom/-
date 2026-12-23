@@ -13,7 +13,6 @@ public class UserDetailsServiceImpl implements UserDetailsService {
 
     private final UserRepository userRepository;
 
-    /** Вход возможен и по имени пользователя, и по email (форма входа на фронте принимает оба). */
     @Override
     public UserDetails loadUserByUsername(String usernameOrEmail) throws UsernameNotFoundException {
         return userRepository.findByUsername(usernameOrEmail)
