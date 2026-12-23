@@ -77,6 +77,10 @@ public class ResidentialComplex {
     @Column(nullable = false)
     private Integer completionYear;
 
+    //Квартал сдачи: 1–4
+    @Column(name = "completion_quarter", nullable = false)
+    private Integer completionQuarter;
+
     //Рендер
     @JdbcTypeCode(SqlTypes.LONGVARBINARY)
     @Basic(fetch = FetchType.LAZY)

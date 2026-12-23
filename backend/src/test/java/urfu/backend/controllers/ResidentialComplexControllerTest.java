@@ -28,6 +28,7 @@ import static org.hamcrest.Matchers.containsString;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -80,7 +81,31 @@ class ResidentialComplexControllerTest {
         mockMvc.perform(get("/api/complexes/{id}", id))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.name").value("ЖК «Пример»"))
-                .andExpect(jsonPath("$.city").value("Екатеринбург"));
+                .andExpect(jsonPath("$.city").value("Екатеринбург"))
+                .andExpect(jsonPath("$.completionQuarter").value(4));
+    }
+
+    @Test
+    void createRejectsMissingCompletionQuarter() throws Exception {
+        mockMvc.perform(post("/api/complexes")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(request(null))))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value(containsString("Укажите квартал сдачи")));
+
+        verifyNoInteractions(service);
+    }
+
+    @Test
+    void createRejectsCompletionQuarterOutOfRange() throws Exception {
+        mockMvc.perform(post("/api/complexes")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(request(5))))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value(
+                        containsString("Квартал сдачи должен быть от 1 до 4")));
+
+        verifyNoInteractions(service);
     }
 
     @Test
@@ -144,6 +169,10 @@ class ResidentialComplexControllerTest {
     }
 
     private static ResidentialComplexRequest validRequest() {
+        return request(4);
+    }
+
+    private static ResidentialComplexRequest request(Integer completionQuarter) {
         return new ResidentialComplexRequest(
                 "ЖК «Пример»",
                 "Екатеринбург",
@@ -157,6 +186,7 @@ class ResidentialComplexControllerTest {
                 List.of("Чистовая"),
                 List.of("Ипотека"),
                 2026,
+                completionQuarter,
                 false,
                 false
         );
@@ -177,6 +207,7 @@ class ResidentialComplexControllerTest {
                 List.of(),
                 List.of(),
                 2026,
+                4,
                 false,
                 false,
                 null,

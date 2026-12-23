@@ -31,6 +31,7 @@ class ResidentialComplexMapperTest {
         assertThat(entity.getMaxArea()).isEqualTo(100);
         assertThat(entity.getFloor()).isEqualTo(20);
         assertThat(entity.getCompletionYear()).isEqualTo(2026);
+        assertThat(entity.getCompletionQuarter()).isEqualTo(4);
     }
 
     @Test
@@ -38,6 +39,7 @@ class ResidentialComplexMapperTest {
         ResidentialComplex entity = new ResidentialComplex();
         entity.setRenderPhotoFilename("render.png");
         entity.setPresentationFilename("presentation.pdf");
+        entity.setCompletionQuarter(2);
 
         ResidentialComplexResponse response = mapper.toResponse(entity);
 
@@ -45,6 +47,7 @@ class ResidentialComplexMapperTest {
         assertThat(response.renderFilename()).isEqualTo("render.png");
         assertThat(response.hasPresentation()).isTrue();
         assertThat(response.presentationFilename()).isEqualTo("presentation.pdf");
+        assertThat(response.completionQuarter()).isEqualTo(2);
     }
 
     @Test
@@ -79,6 +82,7 @@ class ResidentialComplexMapperTest {
                 List.of("Чистовая"),
                 List.of("Ипотека"),
                 2026,
+                4,
                 removeRender,
                 removePresentation
         );

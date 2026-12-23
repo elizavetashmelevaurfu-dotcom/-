@@ -263,6 +263,7 @@ class ResidentialComplexServiceTest {
                 List.of("Чистовая"),
                 List.of("Ипотека"),
                 2026,
+                4,
                 false,
                 false
         );

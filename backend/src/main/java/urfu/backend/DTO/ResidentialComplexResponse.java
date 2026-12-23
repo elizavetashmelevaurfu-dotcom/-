@@ -18,6 +18,7 @@ public record ResidentialComplexResponse(
         List<String> renovationTypes,
         List<String> financialInstruments,
         Integer completionYear,
+        Integer completionQuarter,
         boolean hasRender,
         boolean hasPresentation,
         String renderFilename,

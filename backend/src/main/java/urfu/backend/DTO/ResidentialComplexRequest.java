@@ -35,6 +35,11 @@ public record ResidentialComplexRequest(
         @NotNull(message = "Укажите год сдачи") @Min(2000) @Max(2100)
         Integer completionYear,
 
+        @NotNull(message = "Укажите квартал сдачи")
+        @Min(value = 1, message = "Квартал сдачи должен быть от 1 до 4")
+        @Max(value = 4, message = "Квартал сдачи должен быть от 1 до 4")
+        Integer completionQuarter,
+
         boolean removeRender,
         boolean removePresentation
 ) {}

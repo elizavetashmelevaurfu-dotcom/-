@@ -25,6 +25,7 @@ public class ResidentialComplexMapper {
         entity.setMaxArea(request.maxArea());
         entity.setFloor(request.floor());
         entity.setCompletionYear(request.completionYear());
+        entity.setCompletionQuarter(request.completionQuarter());
 
         replace(entity.getMetroStations(), request.metroStations());
         replace(entity.getDistricts(), request.districts());
@@ -59,6 +60,7 @@ public class ResidentialComplexMapper {
                 new ArrayList<>(e.getRenovationTypes()),
                 new ArrayList<>(e.getFinancialInstruments()),
                 e.getCompletionYear(),
+                e.getCompletionQuarter(),
                 e.getRenderPhotoFilename() != null,
                 e.getPresentationFilename() != null,
                 e.getRenderPhotoFilename(),
