@@ -159,6 +159,17 @@ class QuestionnaireControllerTest {
     }
 
     @Test
+    void getMatchesReturnsMatchingComplexes() throws Exception {
+        when(questionnaireService.getMatchingComplexes(5L)).thenReturn(List.of());
+
+        mockMvc.perform(get("/api/questionnaire/5/matches"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$").isArray());
+
+        verify(questionnaireService).getMatchingComplexes(5L);
+    }
+
+    @Test
     void updateReturnsNoContent() throws Exception {
         mockMvc.perform(put("/api/questionnaire/7")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -209,6 +220,7 @@ class QuestionnaireControllerTest {
                 PurchaseTimeframe.WITHIN_MONTH,
                 2024,
                 2026,
+                3,
                 1_000_000L,
                 2_000_000L,
                 List.of("Ипотека"),
@@ -242,6 +254,7 @@ class QuestionnaireControllerTest {
                 PurchaseTimeframe.WITHIN_MONTH.getLabel(),
                 2024,
                 2026,
+                3,
                 1_000_000L,
                 2_000_000L,
                 List.of("Ипотека"),

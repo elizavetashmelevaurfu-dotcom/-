@@ -40,6 +40,17 @@ public record ResidentialComplexRequest(
         @Max(value = 4, message = "Квартал сдачи должен быть от 1 до 4")
         Integer completionQuarter,
 
+        @PositiveOrZero(message = "Минимальная стоимость не может быть отрицательной")
+        Long minPrice,
+
+        @PositiveOrZero(message = "Максимальная стоимость не может быть отрицательной")
+        Long maxPrice,
+
         boolean removeRender,
         boolean removePresentation
-) {}
+) {
+    @AssertTrue(message = "Минимальная стоимость не может быть больше максимальной")
+    public boolean isPriceRangeValid() {
+        return minPrice == null || maxPrice == null || minPrice <= maxPrice;
+    }
+}

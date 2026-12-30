@@ -40,7 +40,8 @@ class ResidentialComplexCatalogServiceTest {
         ResidentialComplex complex = new ResidentialComplex();
         ResidentialComplexResponse response = new ResidentialComplexResponse(
                 complex.getId(), "ЖК", "Екатеринбург", null, null, null, null,
-                null, null, null, null, null, null, null, false, false, null, null
+                null, null, null, null, null, null, null, null, null,
+                false, false, null, null
         );
         when(repository.findById(complex.getId())).thenReturn(Optional.of(complex));
         when(mapper.toResponse(complex)).thenReturn(response);

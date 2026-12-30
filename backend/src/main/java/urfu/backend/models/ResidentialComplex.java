@@ -81,6 +81,12 @@ public class ResidentialComplex {
     @Column(name = "completion_quarter", nullable = false)
     private Integer completionQuarter;
 
+    @Column(name = "min_price")
+    private Long minPrice;
+
+    @Column(name = "max_price")
+    private Long maxPrice;
+
     //Рендер
     @JdbcTypeCode(SqlTypes.LONGVARBINARY)
     @Basic(fetch = FetchType.LAZY)

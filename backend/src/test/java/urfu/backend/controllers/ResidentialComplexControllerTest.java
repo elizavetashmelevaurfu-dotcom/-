@@ -109,6 +109,19 @@ class ResidentialComplexControllerTest {
     }
 
     @Test
+    void createRejectsInvalidPriceRange() throws Exception {
+        mockMvc.perform(post("/api/complexes")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(
+                                request(4, 10_000_000L, 5_000_000L)
+                        )))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value(containsString("стоимость")));
+
+        verifyNoInteractions(service);
+    }
+
+    @Test
     void getRenderReturnsImageFile() throws Exception {
         UUID id = UUID.randomUUID();
         when(catalogService.getRender(id))
@@ -173,6 +186,12 @@ class ResidentialComplexControllerTest {
     }
 
     private static ResidentialComplexRequest request(Integer completionQuarter) {
+        return request(completionQuarter, 5_000_000L, 10_000_000L);
+    }
+
+    private static ResidentialComplexRequest request(
+            Integer completionQuarter, Long minPrice, Long maxPrice
+    ) {
         return new ResidentialComplexRequest(
                 "ЖК «Пример»",
                 "Екатеринбург",
@@ -187,6 +206,8 @@ class ResidentialComplexControllerTest {
                 List.of("Ипотека"),
                 2026,
                 completionQuarter,
+                minPrice,
+                maxPrice,
                 false,
                 false
         );
@@ -208,6 +229,8 @@ class ResidentialComplexControllerTest {
                 List.of(),
                 2026,
                 4,
+                5_000_000L,
+                10_000_000L,
                 false,
                 false,
                 null,

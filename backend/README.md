@@ -44,7 +44,7 @@ docker compose --profile test run --rm --build tests
 
 | Сервис / эндпоинты | Роль |
 |---|---|
-| `QuestionnaireService` — `POST/PUT/DELETE /api/questionnaire`, `GET /api/questionnaire/my`, `GET /api/questionnaire/{id}` | `BUYER` |
+| `QuestionnaireService` — `POST/PUT/DELETE /api/questionnaire`, `GET /api/questionnaire/my`, `GET /api/questionnaire/{id}`, `GET /api/questionnaire/{id}/matches` | `BUYER` |
 | `QuestionnaireFeedService` — `GET /api/questionnaire` (лента анкет) | `DEVELOPER` |
 | `PromotionService` — `POST/PUT/DELETE /api/promotions`, активация/деактивация | `DEVELOPER` |
 | `ResidentialComplexService` — `POST/PUT/DELETE /api/complexes`, `GET /api/complexes/my`, загрузка/удаление файлов | `DEVELOPER` |
@@ -91,6 +91,34 @@ docker compose --profile test run --rm --build tests
 Добавление и удаление идемпотентны: повторный запрос не создаёт дубль.
 Идентификаторы избранных ЖК также возвращаются в `GET /api/users/me` в поле `favoriteComplexIds`.
 При удалении ЖК он автоматически убирается из избранного у всех пользователей.
+
+## Подбор ЖК по анкете покупателя
+
+```http
+GET /api/questionnaire/{id}/matches
+```
+
+Возвращает список `ResidentialComplexResponse`, подходящих под анкету.
+Доступно покупателю — владельцу анкеты.
+
+Правила подбора:
+
+- тип квартиры: обычные типы и евро-форматы ЖК считаются единым набором,
+  достаточно совпадения хотя бы одного варианта из анкеты;
+- город входит в выбранные города анкеты;
+- хотя бы один район из анкеты совпадает с районом ЖК;
+- вид отделки из анкеты совпадает с хотя бы одним видом отделки ЖК;
+- хотя бы один фин инструмент из анкеты совпадает с доступным в ЖК;
+- год сдачи ЖК входит в диапазон `minCompletionYear..maxCompletionYear`,
+  а квартал сдачи ЖК совпадает с `completionQuarter` анкеты;
+- диапазон площади анкеты пересекается с диапазоном площади ЖК;
+- диапазон стоимости анкеты пересекается с диапазоном стоимости ЖК.
+
+Если поле в анкете не заполнено (например, `financeTools` пустой или
+`minPrice`/`maxPrice` равны `null`), соответствующий критерий не ограничивает подбор.
+
+Для критерия стоимости в ЖК добавлены поля `minPrice` и `maxPrice`
+(в `POST/PUT /api/complexes` и в `ResidentialComplexResponse`).
 
 ## Чат между покупателем и застройщиком
 

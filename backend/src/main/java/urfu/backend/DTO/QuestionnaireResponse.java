@@ -26,6 +26,7 @@ public record QuestionnaireResponse(
         String purchaseTimeframeLabel,
         Integer minCompletionYear,
         Integer maxCompletionYear,
+        Integer completionQuarter,
         Long minPrice,
         Long maxPrice,
         List<String> financeTools,

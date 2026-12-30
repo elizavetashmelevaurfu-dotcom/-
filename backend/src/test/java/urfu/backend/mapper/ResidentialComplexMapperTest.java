@@ -32,6 +32,8 @@ class ResidentialComplexMapperTest {
         assertThat(entity.getFloor()).isEqualTo(20);
         assertThat(entity.getCompletionYear()).isEqualTo(2026);
         assertThat(entity.getCompletionQuarter()).isEqualTo(4);
+        assertThat(entity.getMinPrice()).isEqualTo(5_000_000L);
+        assertThat(entity.getMaxPrice()).isEqualTo(10_000_000L);
     }
 
     @Test
@@ -40,6 +42,8 @@ class ResidentialComplexMapperTest {
         entity.setRenderPhotoFilename("render.png");
         entity.setPresentationFilename("presentation.pdf");
         entity.setCompletionQuarter(2);
+        entity.setMinPrice(5_000_000L);
+        entity.setMaxPrice(10_000_000L);
 
         ResidentialComplexResponse response = mapper.toResponse(entity);
 
@@ -48,6 +52,8 @@ class ResidentialComplexMapperTest {
         assertThat(response.hasPresentation()).isTrue();
         assertThat(response.presentationFilename()).isEqualTo("presentation.pdf");
         assertThat(response.completionQuarter()).isEqualTo(2);
+        assertThat(response.minPrice()).isEqualTo(5_000_000L);
+        assertThat(response.maxPrice()).isEqualTo(10_000_000L);
     }
 
     @Test
@@ -83,6 +89,8 @@ class ResidentialComplexMapperTest {
                 List.of("Ипотека"),
                 2026,
                 4,
+                5_000_000L,
+                10_000_000L,
                 removeRender,
                 removePresentation
         );

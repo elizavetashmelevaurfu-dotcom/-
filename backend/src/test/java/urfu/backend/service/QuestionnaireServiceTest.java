@@ -44,13 +44,17 @@ class QuestionnaireServiceTest {
     private UserRepository userRepository;
     @Mock
     private mapperQuestionnaireRequest mapper;
+    @Mock
+    private ResidentialComplexMatchService complexMatchService;
 
     private QuestionnaireService service;
     private User buyer;
 
     @BeforeEach
     void setUp() {
-        service = new QuestionnaireService(questionnaireRepository, userRepository, mapper);
+        service = new QuestionnaireService(
+                questionnaireRepository, userRepository, mapper, complexMatchService
+        );
         buyer = new User();
         buyer.setUsername("buyer1");
         SecurityContextHolder.getContext().setAuthentication(
@@ -153,6 +157,30 @@ class QuestionnaireServiceTest {
     }
 
     @Test
+    void getMatchingComplexesChecksOwnershipAndDelegates() {
+        Questionnaire entity = questionnaireOf(buyer);
+        when(questionnaireRepository.findById(1L)).thenReturn(Optional.of(entity));
+        when(complexMatchService.findMatches(entity)).thenReturn(List.of());
+
+        assertThat(service.getMatchingComplexes(1L)).isEmpty();
+
+        verify(complexMatchService).findMatches(entity);
+    }
+
+    @Test
+    void getMatchingComplexesRejectsQuestionnaireOfAnotherUser() {
+        User other = new User();
+        other.setUsername("buyer2");
+        Questionnaire entity = questionnaireOf(other);
+        when(questionnaireRepository.findById(1L)).thenReturn(Optional.of(entity));
+
+        assertThatThrownBy(() -> service.getMatchingComplexes(1L))
+                .isInstanceOf(AccessDeniedException.class);
+
+        verify(complexMatchService, never()).findMatches(any());
+    }
+
+    @Test
     void updateRejectsInvalidRangeBeforeLookingUpQuestionnaire() {
         QuestionnaireRequest request = validRequestWithRanges(100, 50, 1, 10, 2024, 2025);
 
@@ -185,6 +213,7 @@ class QuestionnaireServiceTest {
                 PurchaseTimeframe.WITHIN_MONTH,
                 minYear,
                 maxYear,
+                3,
                 1_000_000L,
                 2_000_000L,
                 List.of("Ипотека"),
@@ -225,6 +254,7 @@ class QuestionnaireServiceTest {
                 PurchaseTimeframe.WITHIN_MONTH.getLabel(),
                 2024,
                 2026,
+                3,
                 1_000_000L,
                 2_000_000L,
                 List.of("Ипотека"),

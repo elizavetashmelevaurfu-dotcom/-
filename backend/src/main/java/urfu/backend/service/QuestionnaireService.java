@@ -8,6 +8,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import urfu.backend.DTO.QuestionnaireRequest;
 import urfu.backend.DTO.QuestionnaireResponse;
+import urfu.backend.DTO.ResidentialComplexResponse;
 import urfu.backend.exciption.InvalidFilterRangeException;
 import urfu.backend.exciption.QuestionnaireNotFoundException;
 import urfu.backend.mapper.mapperQuestionnaireRequest;
@@ -27,6 +28,7 @@ public class QuestionnaireService {
     private final QuestionnaireRepository questionnaireRepository;
     private final UserRepository userRepository;
     private final mapperQuestionnaireRequest mapper;
+    private final ResidentialComplexMatchService complexMatchService;
 
     @Transactional
     public Long create(QuestionnaireRequest request) {
@@ -51,6 +53,14 @@ public class QuestionnaireService {
         return questionnaireRepository.findByUserUsernameOrderByIdDesc(currentUsername()).stream()
                 .map(q -> mapper.toResponse(q, true))
                 .toList();
+    }
+
+    /** Подходящие покупателю ЖК по его анкете. */
+    @Transactional(readOnly = true)
+    public List<ResidentialComplexResponse> getMatchingComplexes(Long id) {
+        Questionnaire questionnaire = find(id);
+        checkOwnership(questionnaire);
+        return complexMatchService.findMatches(questionnaire);
     }
 
     @Transactional

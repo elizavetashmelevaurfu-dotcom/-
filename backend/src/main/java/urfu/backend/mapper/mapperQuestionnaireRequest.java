@@ -35,6 +35,7 @@ public class mapperQuestionnaireRequest {
         filter.setPurchaseTimeframe(request.purchaseTimeframe());
         filter.setMinCompletionYear(request.minCompletionYear());
         filter.setMaxCompletionYear(request.maxCompletionYear());
+        filter.setCompletionQuarter(request.completionQuarter());
 
         filter.setName(request.name() == null || request.name().isBlank() ? null : request.name().trim());
         filter.setNameVisible(request.nameVisible() == null ? Boolean.TRUE : request.nameVisible());
@@ -87,6 +88,7 @@ public class mapperQuestionnaireRequest {
                 q.getPurchaseTimeframe() == null ? null : q.getPurchaseTimeframe().getLabel(),
                 q.getMinCompletionYear(),
                 q.getMaxCompletionYear(),
+                q.getCompletionQuarter(),
                 q.getMinPrice(),
                 q.getMaxPrice(),
                 new ArrayList<>(q.getFinanceTools()),

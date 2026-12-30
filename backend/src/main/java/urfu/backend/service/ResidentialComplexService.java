@@ -120,6 +120,12 @@ public class ResidentialComplexService {
         if (request.minArea() > request.maxArea()) {
             throw new InvalidFilterRangeException("Минимальная площадь не может быть больше максимальной");
         }
+        if (request.minPrice() != null && request.maxPrice() != null
+                && request.minPrice() > request.maxPrice()) {
+            throw new InvalidFilterRangeException(
+                    "Минимальная стоимость не может быть больше максимальной"
+            );
+        }
     }
 
     private byte[] readFile(MultipartFile file, long maxBytes) {

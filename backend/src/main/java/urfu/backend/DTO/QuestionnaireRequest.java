@@ -52,6 +52,11 @@ public record QuestionnaireRequest(
         @NotNull @Min(2019) @Max(2040)
         Integer maxCompletionYear,
 
+        @NotNull(message = "Укажите квартал сдачи")
+        @Min(value = 1, message = "Квартал сдачи должен быть от 1 до 4")
+        @Max(value = 4, message = "Квартал сдачи должен быть от 1 до 4")
+        Integer completionQuarter,
+
         @PositiveOrZero Long minPrice,
         @PositiveOrZero Long maxPrice,
 

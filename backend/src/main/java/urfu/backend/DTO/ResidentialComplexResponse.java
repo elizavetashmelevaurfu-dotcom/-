@@ -19,6 +19,8 @@ public record ResidentialComplexResponse(
         List<String> financialInstruments,
         Integer completionYear,
         Integer completionQuarter,
+        Long minPrice,
+        Long maxPrice,
         boolean hasRender,
         boolean hasPresentation,
         String renderFilename,

@@ -81,6 +81,9 @@ public class Questionnaire {
     @Column(nullable = false)
     private Integer maxCompletionYear;
 
+    @Column(name = "completion_quarter")
+    private Integer completionQuarter;
+
     // ---- поля, добавленные для связки с фронтендом (все nullable, чтобы ddl-auto=update не падал на старых строках) ----
     @Column(length = 100)
     private String name;

@@ -278,6 +278,8 @@ class ResidentialComplexServiceTest {
                 List.of("Ипотека"),
                 2026,
                 4,
+                5_000_000L,
+                10_000_000L,
                 false,
                 false
         );

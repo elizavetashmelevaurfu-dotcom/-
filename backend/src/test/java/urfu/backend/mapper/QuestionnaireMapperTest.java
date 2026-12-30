@@ -41,6 +41,7 @@ class QuestionnaireMapperTest {
         assertThat(entity.getPurchaseTimeframe()).isEqualTo(PurchaseTimeframe.WITHIN_MONTH);
         assertThat(entity.getMinCompletionYear()).isEqualTo(2024);
         assertThat(entity.getMaxCompletionYear()).isEqualTo(2026);
+        assertThat(entity.getCompletionQuarter()).isEqualTo(3);
         assertThat(entity.getMinPrice()).isEqualTo(1_000_000L);
         assertThat(entity.getMaxPrice()).isEqualTo(2_000_000L);
         assertThat(entity.getFinanceComment()).isEqualTo("Комментарий");
@@ -76,6 +77,7 @@ class QuestionnaireMapperTest {
                 PurchaseTimeframe.ASAP,
                 2024,
                 2026,
+                3,
                 null,
                 null,
                 null,
@@ -179,6 +181,7 @@ class QuestionnaireMapperTest {
                 PurchaseTimeframe.WITHIN_MONTH,
                 2024,
                 2026,
+                3,
                 1_000_000L,
                 2_000_000L,
                 List.of("Ипотека"),
